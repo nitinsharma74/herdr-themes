@@ -1,0 +1,7 @@
+{
+  "place": "none",
+  "title": "Tokens",
+  "palette": [
+    { "title": "Tokens: refresh usage now", "command": "tokens.refresh", "words": "claude usage tokens cost" }
+  ]
+}

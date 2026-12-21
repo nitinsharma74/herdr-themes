@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "Lineage",
+  "palette": [
+    { "title": "Lineage: show or hide the graph", "command": "layout.toggle", "args": { "id": "lineage" }, "words": "agents sub-agents graph tree" },
+    { "title": "Lineage: demo graph on or off", "command": "lineage.demo", "words": "agents sub-agents preview" }
+  ]
+}

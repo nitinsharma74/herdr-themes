@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" width="240" height="150">
+  <rect width="240" height="150" rx="8" fill="#111215"/>
+  <!-- sidebar -->
+  <rect x="10" y="22" width="34" height="5" rx="2.5" fill="#24262c"/>
+  <rect x="10" y="34" width="44" height="4" rx="2" fill="#24262c"/>
+  <rect x="10" y="43" width="38" height="4" rx="2" fill="#24262c"/>
+  <rect x="10" y="52" width="41" height="4" rx="2" fill="#24262c"/>
+  <!-- terminal sheet -->
+  <rect x="64" y="14" width="168" height="128" rx="6" fill="#15161a"/>
+  <rect x="72" y="24" width="60" height="3" rx="1.5" fill="#96938b"/>
+  <rect x="72" y="32" width="84" height="3" rx="1.5" fill="#3a3d45"/>
+  <rect x="72" y="40" width="48" height="3" rx="1.5" fill="#3a3d45"/>
+  <rect x="72" y="48" width="70" height="3" rx="1.5" fill="#3a3d45"/>
+  <!-- lineage column -->
+  <line x1="172" y1="14" x2="172" y2="142" stroke="#24262c"/>
+  <g stroke="#3a3d45" fill="none" stroke-width="1">
+    <path d="M184 30 V70"/>
+    <path d="M184 42 H192 M184 54 H192 M184 70 Q184 74 188 74 H192"/>
+    <path d="M184 98 V112 Q184 116 188 116 H192"/>
+  </g>
+  <circle cx="184" cy="28" r="3" fill="#7fb7a4"/>
+  <circle cx="196" cy="42" r="2.5" fill="#7fb7a4"/>
+  <circle cx="196" cy="54" r="2.5" fill="#7fb7a4" opacity="0.5"/>
+  <g fill="#a9c47f" opacity="0.6">
+    <rect x="195" y="71" width="1" height="6"/><rect x="198" y="71" width="1" height="6"/>
+    <rect x="201" y="71" width="1" height="6"/><rect x="204" y="71" width="1" height="6"/>
+  </g>
+  <circle cx="184" cy="96" r="5" fill="none" stroke="#e0806a" stroke-opacity="0.45"/>
+  <circle cx="184" cy="96" r="3" fill="#e0806a"/>
+  <circle cx="196" cy="116" r="2.5" fill="#e0806a"/>
+  <rect x="190" y="26" width="26" height="3" rx="1.5" fill="#d9d6cd" opacity="0.8"/>
+  <rect x="190" y="94" width="22" height="3" rx="1.5" fill="#d9d6cd" opacity="0.8"/>
+</svg>
