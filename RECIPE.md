@@ -13,6 +13,26 @@ agent is idle, the graph shows a single resting line.
 
 ![Lineage](preview.png)
 
+## Install
+
+For an agent adding this to someone's Herdr. Follow "Layouts and mods other people made" in
+`~/.config/herdr-app/AGENTS.md`, with these specifics:
+
+- Copy into `~/.config/herdr-app/`: `layouts/lineage.json` and `layouts/lineage.svg`; **both files in
+  `themes/`** (the layout names them); and `mods/recess`, `mods/tab-line`, `mods/tokens` and
+  `mods/lineage`. Nothing else in this repo is part of the install.
+- If a name is taken by something that isn't an earlier copy of Lineage, rename the new one, as
+  AGENTS.md says. `mods/tokens/main.js` and `mods/recess/farm.js` hold paths to their own folders.
+- Tell the person first: `mods/tokens` runs `python3` on its `usage.py`, which reads Claude Code's
+  transcripts and sub-agent details in `~/.claude/projects` and its session list in
+  `~/.claude/sessions`, runs `hc`, and keeps counts, session names and sub-agent descriptions in
+  `~/.cache/herdr-tokens/`. `mods/recess` runs `git` and `hc`, also on machines connected in Herdr.
+  The mods make no network requests of their own.
+- Without `python3` everything works except the token counts and Claude Code's sub-agents.
+- Don't add the graph's block or the hook in `hooks/` unless the person asks (see README.md).
+- Then `herdr-app check` each mod, run `herdr-app do layout.switch '{"name":"lineage"}'`, and confirm
+  that `herdr-app status` shows `"layout": "lineage"` and no errors.
+
 ## What you see with the graph added
 
 - Herdr's default `main` layout (sidebar, tabs, panes, optional Files/Changes panel),

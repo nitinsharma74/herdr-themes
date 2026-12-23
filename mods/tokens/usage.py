@@ -211,6 +211,7 @@ def main():
                     subs.setdefault(sid, []).append(sub)
 
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
+    os.chmod(os.path.dirname(CACHE), 0o700)  # it holds session names and sub-agent descriptions
     tmp = CACHE + ".tmp"
     with open(tmp, "w") as f:
         json.dump(fresh, f)

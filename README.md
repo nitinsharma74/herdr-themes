@@ -12,7 +12,17 @@ Claude for every agent you are running.
 
 You need Herdr, and Python 3 for the token count. This has only been tried on macOS.
 
-### Copy it in from a terminal
+Paste this into an agent in Herdr:
+
+```text
+Read ~/.config/herdr-app/AGENTS.md, then add this layout: https://github.com/nitinsharma74/herdr-themes
+```
+
+The agent copies the files, checks them and switches your window to Lineage. Your own layout isn't
+changed. Before it adds anything, it should tell you that the mods run `python3`, `git` and `hc`, and
+read Claude Code's transcripts for the [token count](#token-count).
+
+### Or from a terminal
 
 ```sh
 git clone https://github.com/nitinsharma74/herdr-themes.git
@@ -24,12 +34,8 @@ cp -R mods/recess mods/tab-line mods/tokens mods/lineage ~/.config/herdr-app/mod
 herdr-app do layout.switch '{"name":"lineage"}'
 ```
 
-The last line shows it in your open Herdr window; no restart is needed. If you already have a mod
-or layout with one of these names, rename or back up yours first, because `cp` replaces it.
-
-### Or ask an agent in Herdr
-
-> Read ~/.config/herdr-app/AGENTS.md, then add this layout: github.com/nitinsharma74/herdr-themes
+If you already have a mod or layout with one of these names, rename or back up yours first, because
+`cp` replaces it.
 
 ### Check it
 
@@ -52,7 +58,8 @@ to layouts that don't name a theme of their own:
 
 ### Update or remove
 
-- **Update:** run `git pull` in your copy of this repo, then the `cp` lines again.
+- **Update:** ask an agent to update Lineage from this repo, or run `git pull` in your copy of it and
+  then the `cp` lines again.
 - **Go back:** `cmd-shift-l` (`ctrl-shift-l` off macOS) cycles through your layouts, or run
   `herdr-app do layout.switch '{"name":"main"}'`. Your other layouts aren't changed.
 - **Remove:** switch to another layout, then delete `layouts/lineage.*`, `themes/lineage-*.json`, and
@@ -122,8 +129,10 @@ for input, output, cache writes and cache reads, and for each running agent's se
   count includes its sub-agents.
 - It counts tokens only, not cost or plan limits, and doesn't see sessions inside containers.
 
-**Privacy:** the numbers come from `mods/tokens/usage.py`, which reads Claude Code's transcripts in
-`~/.claude/projects`, caches its progress in `~/.cache/herdr-tokens/` and sends nothing anywhere.
+**Privacy:** the numbers come from `mods/tokens/usage.py`, which reads Claude Code's transcripts and
+sub-agent details in `~/.claude/projects` and its session list in `~/.claude/sessions`. It keeps
+counts, session names and sub-agent descriptions in `~/.cache/herdr-tokens/`, a folder only you can
+open, and sends nothing anywhere.
 
 ## Optional: the Lineage graph
 
@@ -198,5 +207,13 @@ python3 hooks/subagents.py --check      # the hook's names and commands
 
 `python3 scripts/build-art.py` redraws the Claudes (it needs `brew install webp`).
 
-`mods/tab-line` and `mods/recess/spaces.js` are adapted from Herdr's own mods. When Herdr updates
+`mods/tab-line` and `mods/recess/spaces.js` come from Herdr's own mods. When Herdr updates
 those, copy them again.
+
+## License
+
+[MIT](LICENSE), except for the files that come from the
+[Herdr desktop app](https://github.com/herdrdev/herdr-app), which stay under its license,
+[Apache-2.0](licenses/Apache-2.0.txt): `layouts/lineage.json`, `mods/tab-line/` and
+`mods/recess/spaces.js`. The layout and `mods/tab-line/main.js` were changed for Lineage; `spaces.js`
+and `sidebar.js` are unchanged copies.
