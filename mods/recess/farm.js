@@ -50,8 +50,8 @@ export function farm(t) {
         `${SAYS[a.group]}${a.since ? ` for ${age(now - a.since)}` : ""}${a.tokens ? ` · ↑${short(input(a.tokens))} ↓${short(a.tokens.o)}` : ""}`,
         ...a.kids.map((k) => `+ ${k.name}`),
       ].join("\n"))
-      .child(art(`${POSES[a.status] ?? "stand"}-${a.who.who}.webp`, -12, 64, 44).opacity(a.group === "idle" ? 0.5 : 1))
-      .when(kids, (el) => el.children(a.kids.map((k, i) => art(`kid${k.status === "blocked" ? "-wave" : ""}-${a.who.who}.webp`, 38 + i * KID, 24, 26))))
+      .child(art(`${POSES[a.status] ?? "stand"}-${a.who}.webp`, -12, 64, 44).opacity(a.group === "idle" ? 0.5 : 1))
+      .when(kids, (el) => el.children(a.kids.map((k, i) => art(`kid${k.status === "blocked" ? "-wave" : ""}-${a.who}.webp`, 38 + i * KID, 24, 26))))
       .when(!kids && a.kids.length > 0, (el) => el.child(h_flex().absolute().bottom(0).right(-6).h(14).min_w(14).px(3).justify_center().items_center().rounded(7)
         .bg(t.raised).text_size(10).font_medium().text_color(t.foreground).child(String(a.kids.length))))
       .when(a.group === "blocked", (el) => el.child(div().absolute().top(0).right(0).size(6).rounded_full().bg(t.blocked)))));

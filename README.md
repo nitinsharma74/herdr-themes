@@ -4,9 +4,22 @@ A minimal layout and a dark and light theme pair for [Herdr](https://herdr.dev),
 Claude for every agent you are running.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/tab-line-dark.png">
-  <img src="docs/tab-line-light.png" width="450" alt="Seven small pixel-art Claudes on the tab line: a wizard waving under a red dot, a frog with three small frogs beside it, and others working, sitting or asleep">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/window-dark.png">
+  <img src="docs/window-light.png" alt="The Lineage window: a sidebar tree of spaces, agents and sub-agents on the left, tabs with a row of small pixel-art Claudes along the top, and two terminal panes">
 </picture>
+
+<sub>A drawing of the window with made-up agents, using the real theme colors and art. It follows your
+light or dark setting: see [dark](docs/window-dark.png) or [light](docs/window-light.png).</sub>
+
+## What you get
+
+- **One flat window.** The sidebar, tabs and terminal share one background, with a single thin line
+  beside the sidebar.
+- **A Claude for every agent**, at the right end of the tab line. Its pose tells you its state.
+- **One sidebar tree** of your spaces, the agents in them and their running sub-agents.
+- **A quiet footer** with the machine menu, Files, Changes, today's token total and Settings.
+- **Two themes**, `lineage-ink` (dark) and `lineage-paper` (light), that follow your system's
+  appearance.
 
 ## Install
 
@@ -66,17 +79,12 @@ to layouts that don't name a theme of their own:
   `mods/recess`, `mods/tab-line`, `mods/tokens` and `mods/lineage` from `~/.config/herdr-app/`. The
   token count also keeps a cache in `~/.cache/herdr-tokens/`.
 
-## What you get
-
-- **One flat window.** The sidebar, tabs and terminal share one background, with a single thin line
-  beside the sidebar.
-- **A Claude for every agent**, at the right end of the tab line. Its pose tells you its state.
-- **One sidebar tree** of your spaces, the agents in them and their running sub-agents.
-- **A quiet footer** with the machine menu, Files, Changes, today's token total and Settings.
-- **Two themes**, `lineage-ink` (dark) and `lineage-paper` (light), that follow your system's
-  appearance.
-
 ## The Claudes on the tab line
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/tab-line-dark.png">
+  <img src="docs/tab-line-light.png" width="450" alt="Seven small pixel-art Claudes on the tab line: a wizard waving under a red dot, a frog with three small frogs beside it, and others working, sitting or asleep">
+</picture>
 
 Each agent is one of eight characters, such as a wizard, a frog or a beekeeper, and keeps it for as
 long as it runs.
@@ -137,7 +145,10 @@ open, and sends nothing anywhere.
 ## Optional: the Lineage graph
 
 A slim column that draws each agent as a line and its sub-agents as dots forking off it. Finished
-sub-agents become small ticks on their parent's line.
+sub-agents become small ticks on their parent's line. It is off by default.
+
+<details>
+<summary>What it looks like, and how to add it</summary>
 
 ```
 ●  herdr-themes            4
@@ -152,7 +163,7 @@ sub-agents become small ticks on their parent's line.
 └─ ●  replay webhooks     2m
 ```
 
-It is off by default. To add it, put this at the end of the `sheet` row's `children` in
+To add it, put this at the end of the `sheet` row's `children` in
 `~/.config/herdr-app/layouts/lineage.json`:
 
 ```json
@@ -180,6 +191,8 @@ Claude Code sessions:
 
 These rows have a name but no status, and an interrupted sub-agent's row can stay until its agent
 exits. Outside Herdr the hook does nothing.
+
+</details>
 
 ## What's in the repo
 

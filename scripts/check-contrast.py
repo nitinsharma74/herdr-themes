@@ -17,10 +17,10 @@ def ratio(a, b):
 PAIRS = [
     ("foreground", "background", 4.5), ("foreground", "chrome", 4.5),
     ("muted", "background", 4.5), ("muted", "chrome", 4.5),
-    ("dim", "background", 3.0),
+    ("dim", "background", 3.0), ("dim", "selected", 3.0),
     ("accent_foreground", "accent", 4.5), ("solid_foreground", "solid", 4.5),
     ("working", "background", 3.0), ("blocked", "background", 3.0),
-    ("done", "background", 3.0), ("input", "background", 1.5),
+    ("done", "background", 3.0), ("idle", "background", 3.0), ("input", "background", 1.5),
 ]
 
 def main():
