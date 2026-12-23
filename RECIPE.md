@@ -58,7 +58,7 @@ For an agent adding this to someone's Herdr. Follow "Layouts and mods other peop
 - Themes `lineage-ink` (dark) and `lineage-paper` (light): muted warm greys, a brass
   accent (`#c9b38a` / `#7f6334`), and four status colors as the only strong colors:
   working sage (`#7fb7a4` / `#2c7663`), blocked terracotta (`#e0806a` / `#b54d38`),
-  done moss (`#a9c47f` / `#5b7c2b`), idle grey (`#77756f` / `#9b978e`). `chrome` and `canvas` equal
+  done moss (`#a9c47f` / `#5b7c2b`), idle grey (`#77756f` / `#908c83`). `chrome` and `canvas` equal
   `background`, so the sidebar, the tab line and the terminal are one surface.
 
 ## The window
@@ -80,7 +80,7 @@ For an agent adding this to someone's Herdr. Follow "Layouts and mods other peop
   `tab-line` row, and `part: "tree"` in the sidebar's `spaces` block, in place of `sheet-side`'s
   Spaces and Agents blocks.
 - `crew.js` merges `agents()`, `terminals()` and `shared("tokens.usage")` into one herd for both.
-  A terminal's address picks its name (23) and farmer (8), so they are stable and neighbours differ.
+  A terminal's address picks its Claude (one of 8), so it is stable and neighbours differ.
   An agent started from a plain shell, without a pane or without a status, is still listed.
 - Order: needs you, working, done, idle, then pinned, then latest change. A sub-agent that needs
   you puts its parent under needs you.
@@ -150,7 +150,7 @@ For an agent adding this to someone's Herdr. Follow "Layouts and mods other peop
 - `themes/lineage-ink.json`, `themes/lineage-paper.json`: full `colors` sets, so nothing
   is derived. Named unlike the layout on purpose, so `settings.json` can use them too.
   `scripts/check-contrast.py` checks their shape and contrast (body text ≥ 4.5:1,
-  status colors and `dim` ≥ 3:1 on `background`).
+  status colors and `dim` ≥ 3:1 on `background`, `dim` also on `selected`).
 
 ## Watch out
 

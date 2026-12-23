@@ -7,7 +7,7 @@ each Herdr terminal's running Claude session with its sub-agents. Reads transcri
 refresh only parses what was appended since the last one. Nothing is sent anywhere.
 Self-check: usage.py --check
 """
-import glob, json, os, subprocess, sys, time
+import glob, json, os, subprocess, sys, tempfile, time
 from datetime import datetime
 
 HOME = os.path.expanduser("~")
@@ -138,12 +138,14 @@ def hc_json(*args):
 
 
 def terminal_pids():
-    """Herdr terminal address for each foreground pid on this computer."""
+    """Herdr terminal address for each foreground pid on this computer, or None if hc can't say."""
     out = {}
     listing = hc_json("ls")
+    if listing is None:
+        return None
     if isinstance(listing, dict):
         listing = listing.get("terminals", [])
-    for t in listing or []:
+    for t in listing:
         if t.get("state") != "live":
             continue
         got = hc_json("get", t["address"])
@@ -212,21 +214,22 @@ def main():
 
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
     os.chmod(os.path.dirname(CACHE), 0o700)  # it holds session names and sub-agent descriptions
-    tmp = CACHE + ".tmp"
+    tmp = f"{CACHE}.{os.getpid()}.tmp"  # two windows can refresh at once
     with open(tmp, "w") as f:
         json.dump(fresh, f)
     os.replace(tmp, CACHE)
 
     by_terminal = {}
-    for pid, address in terminal_pids().items():
+    pids = terminal_pids()
+    for pid, address in (pids or {}).items():
         s = sessions.get(pid)
         if s and s.get("sessionId") in per_session:
             by_terminal[address] = {"session": per_session[s["sessionId"]], "name": s.get("name"),
                                     "subagents": sorted(subs.get(s["sessionId"], []), key=lambda a: a["since"])}
 
     out = {"at": int(time.time() * 1000), "today": total, "by_terminal": by_terminal}
-    with open(os.path.join(os.path.dirname(CACHE), "last.json"), "w") as f:
-        json.dump(out, f)  # the last answer, for debugging
+    if pids is None:
+        out["error"] = "hc ls failed, so sessions can't be matched to terminals"
     json.dump(out, sys.stdout)
 
 
@@ -236,6 +239,21 @@ def check():
     assert sub_status({}, 150, 100, False, 200 + QUIET_IDLE) == "stopped"  # interrupted
     assert sub_status({}, 50, 100, True, 200) == "stopped"                 # left over from before a resume
     assert sub_status({}, 150, 100, True, 151 + QUIET) == "stopped"
+
+    def line(n):
+        return json.dumps({"type": "assistant", "timestamp": "2026-01-02T12:00:00Z", "requestId": "r",
+                           "message": {"id": f"m{n}", "usage": {"input_tokens": n, "output_tokens": 1}}}) + "\n"
+    with tempfile.TemporaryDirectory() as d:
+        path = os.path.join(d, "t.jsonl")
+        with open(path, "w") as f:
+            f.write(line(10) + line(10) + line(20)[:-9])  # a repeat, and a line still being written
+        entry = scan(path, None)
+        assert sum(day["i"] for day in entry["days"].values()) == 10
+        with open(path, "a") as f:
+            f.write(line(20)[-9:] + line(10))
+        entry = scan(path, entry)
+        assert sum(day["i"] for day in entry["days"].values()) == 30
+        assert scan(path, entry) == entry
     print("ok")
 
 

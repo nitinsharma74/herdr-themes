@@ -7,25 +7,17 @@ import { demo } from "./demo.js";
 export const ORDER = ["blocked", "working", "done", "idle"];
 export const SAYS = { blocked: "Needs you", working: "Working", done: "Done", idle: "Idle" };
 
-const NAMES = ["Pip", "Zuzu", "Boots", "Clover", "Sprig", "Wisp", "Nib", "Gizmo", "Tansy", "Hop", "Fizz", "Boo",
-  "Dot", "Radar", "Miso", "Thistle", "Rook", "Haze", "Bean", "Comet", "Olive", "Bramble", "Juniper"];
-// The eight Claudes on the farm, in the order of scripts/build-art.py.
-const FARMERS = ["farmer", "beekeeper", "gardener", "shepherd", "wizard", "rainmaker", "cowhand", "sower"];
-
-// Addresses count up (t1b, t1c), so neighbours are always different farmers, and a
-// terminal keeps its own for life.
-export function claudeOf(address) {
-  const n = parseInt(address.split("/").pop().replace(/^\D/, ""), 36) || 0;
-  const who = n % FARMERS.length;
-  return { name: NAMES[n % NAMES.length], who, role: FARMERS[who] };
-}
+// Which of the eight Claudes in scripts/build-art.py. Addresses count up (t1b, t1c), so
+// neighbours always differ, and a terminal keeps its own for life.
+export const claudeOf = (address) => (parseInt(address.split("/").pop().replace(/^\D/, ""), 36) || 0) % 8;
 
 export const input = (u) => u.i + u.cw + u.cr;
 
 export function short(n) {
   if (n < 1000) return String(n);
   if (n < 999500) return `${(n / 1e3).toFixed(n < 9950 ? 1 : 0)}K`;
-  return `${(n / 1e6).toFixed(n < 1e7 ? 2 : 1)}M`;
+  if (n < 999950000) return `${(n / 1e6).toFixed(n < 9995000 ? 2 : 1)}M`;
+  return `${(n / 1e9).toFixed(2)}B`;
 }
 
 export const tokenTip = (u) => (u

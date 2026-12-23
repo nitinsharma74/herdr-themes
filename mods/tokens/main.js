@@ -14,8 +14,8 @@ const sum = (u) => (u ? u.i + u.o + u.cw + u.cr : 0);
 
 function short(n) {
   if (n < 1000) return String(n);
-  if (n < 1e6) return `${(n / 1e3).toFixed(n < 1e4 ? 1 : 0)}K`;
-  if (n < 1e9) return `${(n / 1e6).toFixed(n < 1e7 ? 2 : 1)}M`;
+  if (n < 999500) return `${(n / 1e3).toFixed(n < 9950 ? 1 : 0)}K`;
+  if (n < 999950000) return `${(n / 1e6).toFixed(n < 9995000 ? 2 : 1)}M`;
   return `${(n / 1e9).toFixed(2)}B`;
 }
 
@@ -56,12 +56,15 @@ export default class Tokens extends View {
     try {
       const r = await exec("python3", ["-I", `${appHome()}/mods/tokens/usage.py`], { timeout: 60000 });
       if (r.code === 0) {
-        this.data = JSON.parse(r.stdout);
+        const got = JSON.parse(r.stdout);
+        // Without hc there is a total but no sessions: keep the ones it knew.
+        if (got.error) got.by_terminal = this.data?.by_terminal ?? {};
+        this.data = got;
         // Every mod redraws on a shared change, so only write real ones.
         const next = JSON.stringify(this.data.by_terminal);
         if (next !== this.sent) setShared("tokens.usage", this.data.by_terminal);
         this.sent = next;
-        this.error = null;
+        this.error = got.error ?? null;
       } else {
         this.error = r.stderr.trim().split("\n").pop() || `usage.py exited ${r.code}`;
       }

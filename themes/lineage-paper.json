@@ -33,7 +33,7 @@
     "input": "#c4bdaf",
     "foreground": "#2b2a27",
     "muted": "#67645d",
-    "dim": "#8f8b82",
+    "dim": "#7d7970",
     "accent": "#7f6334",
     "accent_foreground": "#f6f3ec",
     "solid": "#2b2a27",
@@ -41,7 +41,7 @@
     "working": "#2c7663",
     "blocked": "#b54d38",
     "done": "#5b7c2b",
-    "idle": "#9b978e",
+    "idle": "#908c83",
     "unknown": "#bdb8ae"
   }
 }
