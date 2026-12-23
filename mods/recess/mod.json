@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "Farm",
+  "palette": [
+    { "title": "Farm: show or hide", "command": "layout.toggle", "args": { "id": "recess" }, "words": "agents farm panel claude recess" },
+    { "title": "Farm: demo herd on or off", "command": "recess.demo", "words": "agents farm recess preview" }
+  ]
+}

@@ -261,37 +261,13 @@
               },
               "min": 90,
               "content": {
-                "mod": "sheet-side",
+                "mod": "recess",
                 "props": {
-                  "part": "spaces"
-                }
-              }
-            },
-            {
-              "id": "agents",
-              "type": "block",
-              "size": {
-                "weight": 1
-              },
-              "min": 90,
-              "content": {
-                "mod": "sheet-side",
-                "props": {
-                  "part": "agents"
+                  "part": "tree"
                 }
               }
             }
           ]
-        },
-        {
-          "id": "tokens",
-          "type": "block",
-          "size": {
-            "px": 30
-          },
-          "content": {
-            "mod": "tokens"
-          }
         },
         {
           "id": "sidebar-footer",
@@ -300,10 +276,7 @@
             "px": 32
           },
           "content": {
-            "mod": "sheet-side",
-            "props": {
-              "part": "foot"
-            }
+            "mod": "tokens"
           }
         }
       ]
@@ -314,15 +287,36 @@
       "resizable": false,
       "children": [
         {
-          "id": "tabs",
-          "type": "block",
+          "id": "tab-line",
+          "type": "row",
           "size": {
             "px": 46
           },
-          "window_drag": true,
-          "content": {
-            "mod": "sheet-tabs"
-          }
+          "resizable": false,
+          "children": [
+            {
+              "id": "tabs",
+              "type": "block",
+              "window_drag": true,
+              "content": {
+                "mod": "tab-line"
+              }
+            },
+            {
+              "id": "recess",
+              "type": "block",
+              "size": {
+                "px": 400
+              },
+              "window_drag": true,
+              "content": {
+                "mod": "recess",
+                "props": {
+                  "part": "farm"
+                }
+              }
+            }
+          ]
         },
         {
           "id": "work-body",
@@ -342,15 +336,6 @@
               "id": "sheet",
               "type": "row",
               "background": "background",
-              "corners": {
-                "radii": [
-                  11,
-                  11,
-                  11,
-                  11
-                ],
-                "outside": "chrome"
-              },
               "children": [
                 {
                   "id": "main",
@@ -430,26 +415,14 @@
                 "width": 1,
                 "color": "border"
               }
-            },
-            {
-              "id": "sheet-right-margin",
-              "type": "row",
-              "size": {
-                "px": 8
-              },
-              "children": []
             }
           ]
-        },
-        {
-          "id": "work-bottom",
-          "type": "row",
-          "size": {
-            "px": 8
-          },
-          "children": []
         }
       ]
     }
-  ]
+  ],
+  "divider": {
+    "width": 1,
+    "color": "border"
+  }
 }

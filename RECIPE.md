@@ -1,19 +1,22 @@
 # Lineage
 
-Herdr's own window with a slim graph on the right. Every agent is a line, and each
+Herdr's own window as one flat surface, with a small Claude for every agent at the end of the tab
+line and one sidebar tree of spaces, agents and sub-agents (see Recess), and an ink (dark) and paper (light) theme pair that follows the
+system's appearance.
+
+The Lineage graph is optional and not in the layout. It is a slim column on the right. Every agent is a line, and each
 sub-agent it starts with `hc run` forks off that line as a dot. Dots show status:
 working dots pulse slowly, blocked dots wear a ring, done dots are faded and idle
 dots are dim. When a sub-agent finishes, its dot narrows into a small tick on its
 parent's line, so each line keeps a quiet record of the work done. When every
-agent is idle, the graph shows a single resting line. It comes with an ink (dark)
-and paper (light) theme pair and follows the system's appearance.
+agent is idle, the graph shows a single resting line.
 
 ![Lineage](preview.png)
 
-## What you see
+## What you see with the graph added
 
 - Herdr's default `main` layout (sidebar, tabs, panes, optional Files/Changes panel),
-  unchanged apart from a **Lineage column**: 220px wide (150–420, can be resized), on the
+  flat, with Recess and a **Lineage column**: 220px wide (150–420, can be resized), on the
   right of the pane sheet, behind the sheet's 1px `border` divider, on `background`.
 - Each **branch**, from the top of the column down, 10px padding, 8px between branches:
   - a 24px head row: the agent's status dot in a 14px lane, its name (pane name, else
@@ -35,7 +38,56 @@ and paper (light) theme pair and follows the system's appearance.
 - Themes `lineage-ink` (dark) and `lineage-paper` (light): muted warm greys, a brass
   accent (`#c9b38a` / `#7f6334`), and four status colors as the only strong colors:
   working sage (`#7fb7a4` / `#2c7663`), blocked terracotta (`#e0806a` / `#b54d38`),
-  done moss (`#a9c47f` / `#5b7c2b`), idle grey (`#77756f` / `#9b978e`).
+  done moss (`#a9c47f` / `#5b7c2b`), idle grey (`#77756f` / `#9b978e`). `chrome` and `canvas` equal
+  `background`, so the sidebar, the tab line and the terminal are one surface.
+
+## The window
+
+- One surface: no rounded sheet, no margins around it, and one 1px `border` line between the sidebar
+  and the rest. Split panes keep their dividers. 78px sit above the terminal: the 46px tab line and
+  the 32px pane header.
+- `mods/tab-line` draws the tabs. It is Herdr's `sheet-tabs` with two changes: the active tab is a
+  28px pill on `selected`, rounded 7 (Herdr's tab shape can't be seen on a flat window), and there are no Files and
+  Changes buttons. Tabs that don't fit are behind a "7 ›" button, whose list is still `sheet-tabs`'.
+  Copy it again when Herdr updates its own.
+- `mods/tokens` draws the 32px sidebar footer, in place of `sheet-side`'s: icons for the machine
+  menu, Files and Changes (a second click closes the panel), then "38M today" and Settings. In a
+  sidebar below 160px only the machine and Settings icons are left.
+
+## Recess (the Claudes and the sidebar tree)
+
+- `mods/recess` is in the layout twice: `part: "farm"`, the block `recess` at the right end of the
+  `tab-line` row, and `part: "tree"` in the sidebar's `spaces` block, in place of `sheet-side`'s
+  Spaces and Agents blocks.
+- `crew.js` merges `agents()`, `terminals()` and `shared("tokens.usage")` into one herd for both.
+  A terminal's address picks its name (23) and farmer (8), so they are stable and neighbours differ.
+  An agent started from a plain shell, without a pane or without a status, is still listed.
+- Order: needs you, working, done, idle, then pinned, then latest change. A sub-agent that needs
+  you puts its parent under needs you.
+- `tree.js` extends `spaces.js`, an unchanged copy of Herdr's `sheet-side/spaces.js` (mods can't
+  import each other), so space menus, dragging, git and machines work as in Herdr. Copy it again
+  when Herdr updates its own. Agents hang under their space, sub-agents under their agent; only
+  running sub-agents are listed (and finished ones that have a pane of their own or a sub-agent still running). An agent is one 26px line: its program's icon, name and
+  state; the time and the tokens are in the tooltip. Agents of an unknown space go under "Not in a space". Below
+  160px wide it is a rail.
+- `farm.js`: one Claude per agent, 40px wide and 10px apart, in the sidebar's space order and then by
+  address, so nobody moves when a state changes. The pose is the state: working does its job,
+  needing you waves under a red dot, done sits smiling, idle sleeps at 50%. Hover for the name, a
+  click goes to it.
+- A running sub-agent is a small Claude of the same character beside its agent, 20px apart. One that
+  needs you waves with a red "!".
+- `fit()`: the block is as wide as the herd (`layout.resize`), up to 480px or 40% of the line, whichever
+  is less (`mods/tab-line` shares the line's width as `tab-line.width`). Without room for everyone, a
+  number on each agent stands in for its sub-agents, then the quietest agents fold into a "+N" chip that names them
+  on hover: idle first, then done, then working, then those that need you. At 480px that is nine
+  agents, or eight and the chip.
+- `art/` is all drawn by `scripts/build-art.py`, at 1px per art pixel. The motion is animated WebP,
+  which only plays while the window is active. `--sheet out.html` writes a contact sheet.
+- Tokens: `mods/tokens` runs `usage.py` every 5s while the window is visible and shares
+  `by_terminal` as `tokens.usage`. In = new input + cache writes + cache reads.
+- Claude Code sub-agents come from `<session>/subagents/agent-*.jsonl` and `.meta.json`. One is
+  running until it is marked `finished`, is silent for 15 minutes (5 minutes when its session is
+  idle), or is older than the running session.
 
 ## How it behaves
 
@@ -48,13 +100,18 @@ and paper (light) theme pair and follows the system's appearance.
   ticks. Ticks survive restarts; a parent's ticks are dropped a day after it is gone.
 - Command palette: "Lineage: show or hide the graph" (`layout.toggle {id: "lineage"}`)
   and "Lineage: demo graph on or off" (made-up agents for screenshots; nothing clicks).
-- Everything else is Herdr's `main` layout.
+- Everything else is Herdr's `main` layout, Recess, the tab line and the footer.
 
 ## Built from
 
-- `layouts/lineage.json`: a copy of Herdr's shipped `main` layout with two root additions,
+- `layouts/lineage.json`: a copy of Herdr's shipped `main` layout with
+  - the `recess` tree in place of the Spaces and Agents blocks, and `tokens` in `sidebar-footer`;
+  - `tabs` (now `mods/tab-line`) and `recess` side by side in a 46px row, `tab-line`;
+  - no `corners` on `sheet`, no `sheet-right-margin` and no `work-bottom`;
+  - a 1px `border` divider on the root, and two root additions,
   `"theme": { "light": "lineage-paper", "dark": "lineage-ink" }` and
-  `"preview": "layouts/lineage.svg"`, and one new child at the end of the `sheet` row:
+  `"preview": "layouts/lineage.svg"`. To add the graph, put one new child at the end of the
+  `sheet` row:
   `{ "id": "lineage", "type": "block", "size": { "px": 220 }, "min": 150, "max": 420,
   "content": { "mod": "lineage" } }`.
 - `mods/lineage/main.js` (one view):
@@ -77,10 +134,10 @@ and paper (light) theme pair and follows the system's appearance.
 
 ## Watch out
 
-- Only sub-agents started as their own terminals with `hc run` show up. Agents that run
-  helpers inside their own process (Claude Code's Task/Agent sub-agents, for example)
-  look like a single agent to Herdr. The README has a CLAUDE.md snippet to ask the main
-  agent to use `hc run` instead.
+- Herdr only sees sub-agents that have their own terminal (`hc run`). Claude Code's built-in
+  Agent sub-agents don't, so `hooks/subagents.py` (its SubagentStart and SubagentStop hook)
+  opens a placeholder terminal for each one and kills it at the end. Placeholders report
+  no status.
 - A sub-agent that ends while the Lineage column isn't drawn yet (before the layout first
   shows) leaves no tick: finishing is only seen as a change between two renders.
 - The shrink relies on `.transition("width")` keeping state by element id across
@@ -90,11 +147,22 @@ and paper (light) theme pair and follows the system's appearance.
 
 ## Done when
 
+- `herdr-app check` passes for `mods/recess`, `mods/tab-line` and `mods/tokens`, and `node scripts/check-crew.mjs` and
+  `python3 mods/tokens/usage.py --check` print ok.
+- "Farm: demo herd on or off" shows seven Claudes at the end of the tab line: one waving under a red dot,
+  two at work with three and one small Claudes of their own character, one sitting, two asleep, and
+  one that takes turns at 8s each: working, sitting, asleep. The sidebar shows the same seven under
+  their spaces, with four sub-agents.
+- In a narrow window the Claudes fold and the tabs keep at least 60% of the line (down to a 180px line, where the chip alone is left).
+- The Files and Changes icons in the footer open and close their panels.
+- A Claude Code sub-agent appears under its agent within about 5s, and leaves when it ends.
 - `herdr-app check mods/lineage` passes and `herdr-app status` lists no errors.
-- `herdr-app do layout.switch '{"name":"lineage"}'` shows the column on the right, and
-  with no agents running it shows only the resting line.
-- "Lineage: demo graph on or off" draws three branches: herdr-themes (working, 4 live,
+- `herdr-app do layout.switch '{"name":"lineage"}'` shows the Claudes on the tab line and the tree in
+  the sidebar.
+- With the graph's block added, the column is on the right, and with no agents running it shows
+  only the resting line.
+- With the graph's block added, "Lineage: demo graph on or off" draws three branches: herdr-themes (working, 4 live,
   six ticks), payments-api (blocked ring, count in `blocked`) and docs-site (idle, four ticks).
 - With a dark appearance an empty terminal reads `#15161a`; with a light one, `#f6f3ec`.
-- A sub-agent started with `hc run` from a running agent appears under it within a moment,
+- With the graph's block added, a sub-agent started with `hc run` from a running agent appears under it within a moment,
   and when it exits its dot narrows into a tick on the parent's line.

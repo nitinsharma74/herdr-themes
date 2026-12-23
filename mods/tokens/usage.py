@@ -2,9 +2,10 @@
 """Claude Code token usage for the Tokens mod.
 
 Prints JSON: today's tokens across every Claude Code session on this computer, and
-each Herdr terminal's running Claude session. Reads transcripts under
+each Herdr terminal's running Claude session with its sub-agents. Reads transcripts under
 ~/.claude/projects incrementally (byte offsets cached in ~/.cache/herdr-tokens), so a
 refresh only parses what was appended since the last one. Nothing is sent anywhere.
+Self-check: usage.py --check
 """
 import glob, json, os, subprocess, sys, time
 from datetime import datetime
@@ -14,6 +15,8 @@ CLAUDE = os.path.join(HOME, ".claude")
 CACHE = os.path.join(HOME, ".cache", "herdr-tokens", "cache.json")
 KEYS = ("i", "o", "cw", "cr")  # input, output, cache write, cache read
 SEEN = 400                     # recent message ids kept per file, to skip repeated blocks
+QUIET = 15 * 60                # s without output before an unfinished sub-agent counts as stopped,
+QUIET_IDLE = 5 * 60            # and when its session isn't busy (it was interrupted)
 
 
 def zero():
@@ -81,6 +84,41 @@ def scan(path, entry):
     return entry
 
 
+def sub_status(meta, mtime, session_start, busy, now):
+    """An interrupted sub-agent never gets its `finished` mark, so its age decides."""
+    if meta.get("finished"):
+        return "done"
+    # shortcut: one tool call that is silent for longer than QUIET reads as stopped; raise QUIET if that happens.
+    return "working" if mtime >= session_start and now - mtime < (QUIET if busy else QUIET_IDLE) else "stopped"
+
+
+def subagent(path, entry, session):
+    """One running built-in sub-agent, from its transcript and the .meta.json beside it, or None."""
+    try:
+        with open(path[:-6] + ".meta.json") as f:
+            meta = json.load(f)
+        st = os.stat(path)
+    except (OSError, ValueError):
+        return None
+    tokens = zero()
+    for day in entry["days"].values():
+        add(tokens, day)
+    status = sub_status(meta, st.st_mtime, (session.get("startedAt") or 0) / 1000, session.get("status") != "idle", time.time())
+    if status != "working":
+        return None
+    began = getattr(st, "st_birthtime", st.st_ctime)
+    return {
+        "id": os.path.basename(path)[6:-6],
+        "name": meta.get("description") or meta.get("agentType") or "sub-agent",
+        "type": meta.get("agentType"),
+        "model": meta.get("model"),
+        "depth": meta.get("spawnDepth") or 1,
+        "status": status,
+        "since": int(began * 1000),
+        "tokens": tokens,
+    }
+
+
 def alive(pid):
     try:
         os.kill(pid, 0)
@@ -139,6 +177,7 @@ def main():
         except (OSError, ValueError, KeyError, TypeError):
             continue
     live_ids = {s.get("sessionId") for s in sessions.values()}
+    by_id = {s.get("sessionId"): s for s in sessions.values()}
 
     def owner(path):
         """The session id a transcript belongs to (its own name, or its parent folder's)."""
@@ -148,6 +187,7 @@ def main():
     fresh = {}
     total = zero()
     per_session = {}
+    subs = {}
     for path in files:
         try:
             mtime = os.path.getmtime(path)
@@ -157,12 +197,18 @@ def main():
         if mtime < midnight and sid not in live_ids:
             continue
         entry = scan(path, cache.get(path))
+        if entry is None:  # deleted since the listing
+            continue
         fresh[path] = entry
         add(total, entry["days"].get(today, {}))
         if sid in live_ids:
             s = per_session.setdefault(sid, zero())
             for day in entry["days"].values():
                 add(s, day)
+            if os.sep + "subagents" + os.sep in path:
+                sub = subagent(path, entry, by_id[sid])
+                if sub:
+                    subs.setdefault(sid, []).append(sub)
 
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
     tmp = CACHE + ".tmp"
@@ -174,7 +220,8 @@ def main():
     for pid, address in terminal_pids().items():
         s = sessions.get(pid)
         if s and s.get("sessionId") in per_session:
-            by_terminal[address] = {"session": per_session[s["sessionId"]], "name": s.get("name")}
+            by_terminal[address] = {"session": per_session[s["sessionId"]], "name": s.get("name"),
+                                    "subagents": sorted(subs.get(s["sessionId"], []), key=lambda a: a["since"])}
 
     out = {"at": int(time.time() * 1000), "today": total, "by_terminal": by_terminal}
     with open(os.path.join(os.path.dirname(CACHE), "last.json"), "w") as f:
@@ -182,5 +229,14 @@ def main():
     json.dump(out, sys.stdout)
 
 
+def check():
+    assert sub_status({"finished": True}, 190, 100, True, 200) == "done"
+    assert sub_status({}, 150, 100, True, 200 + QUIET_IDLE) == "working"
+    assert sub_status({}, 150, 100, False, 200 + QUIET_IDLE) == "stopped"  # interrupted
+    assert sub_status({}, 50, 100, True, 200) == "stopped"                 # left over from before a resume
+    assert sub_status({}, 150, 100, True, 151 + QUIET) == "stopped"
+    print("ok")
+
+
 if __name__ == "__main__":
-    main()
+    check() if "--check" in sys.argv else main()
