@@ -1,9 +1,134 @@
 # Lineage for Herdr
 
-A herdr layout with an ink and paper theme pair and a slim graph that shows what
-your agents are spinning up. Each agent is a line, and each sub-agent forks off it
-as a dot colored by status. Finished sub-agents turn into small ticks on their
-parent's line.
+A minimal layout and a dark and light theme pair for [Herdr](https://herdr.dev), with a little
+Claude for every agent you are running.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/tab-line-dark.png">
+  <img src="docs/tab-line-light.png" width="450" alt="Seven small pixel-art Claudes on the tab line: a wizard waving under a red dot, a frog with three small frogs beside it, and others working, sitting or asleep">
+</picture>
+
+## Install
+
+You need Herdr, and Python 3 for the token count. This has only been tried on macOS.
+
+### Copy it in from a terminal
+
+```sh
+git clone https://github.com/nitinsharma74/herdr-themes.git
+cd herdr-themes
+mkdir -p ~/.config/herdr-app/layouts ~/.config/herdr-app/themes ~/.config/herdr-app/mods
+cp layouts/lineage.* ~/.config/herdr-app/layouts/
+cp themes/lineage-*.json ~/.config/herdr-app/themes/
+cp -R mods/recess mods/tab-line mods/tokens mods/lineage ~/.config/herdr-app/mods/
+herdr-app do layout.switch '{"name":"lineage"}'
+```
+
+The last line shows it in your open Herdr window; no restart is needed. If you already have a mod
+or layout with one of these names, rename or back up yours first, because `cp` replaces it.
+
+### Or ask an agent in Herdr
+
+> Read ~/.config/herdr-app/AGENTS.md, then add this layout: github.com/nitinsharma74/herdr-themes
+
+### Check it
+
+```sh
+for m in recess tab-line tokens lineage; do herdr-app check ~/.config/herdr-app/mods/$m; done
+herdr-app status    # "layout" is "lineage" and "errors" is empty
+```
+
+To see it with a full herd, open the command palette and run **Farm: demo herd on or off**. Run it
+again to go back to your own agents.
+
+### Only the colors
+
+Copy the two theme files as above, then set them in `~/.config/herdr-app/settings.json`. They apply
+to layouts that don't name a theme of their own:
+
+```json
+"theme": { "light": "lineage-paper", "dark": "lineage-ink" }
+```
+
+### Update or remove
+
+- **Update:** run `git pull` in your copy of this repo, then the `cp` lines again.
+- **Go back:** `cmd-shift-l` (`ctrl-shift-l` off macOS) cycles through your layouts, or run
+  `herdr-app do layout.switch '{"name":"main"}'`. Your other layouts aren't changed.
+- **Remove:** switch to another layout, then delete `layouts/lineage.*`, `themes/lineage-*.json`, and
+  `mods/recess`, `mods/tab-line`, `mods/tokens` and `mods/lineage` from `~/.config/herdr-app/`. The
+  token count also keeps a cache in `~/.cache/herdr-tokens/`.
+
+## What you get
+
+- **One flat window.** The sidebar, tabs and terminal share one background, with a single thin line
+  beside the sidebar.
+- **A Claude for every agent**, at the right end of the tab line. Its pose tells you its state.
+- **One sidebar tree** of your spaces, the agents in them and their running sub-agents.
+- **A quiet footer** with the machine menu, Files, Changes, today's token total and Settings.
+- **Two themes**, `lineage-ink` (dark) and `lineage-paper` (light), that follow your system's
+  appearance.
+
+## The Claudes on the tab line
+
+Each agent is one of eight characters, such as a wizard, a frog or a beekeeper, and keeps it for as
+long as it runs.
+
+- **Working:** busy at its own job
+- **Needs you:** waving, under a red dot
+- **Done:** sitting and smiling
+- **Idle:** asleep and faded
+
+Running sub-agents are small ones of the same character, standing beside their agent. Hover over a
+Claude for its name, state, tokens and sub-agents. Click it to go to that agent.
+
+They stand in the sidebar's order, so nobody moves when a state changes.
+
+### When there are a lot of them
+
+<img src="docs/tab-line-crowded.png" width="450" alt="Eight Claudes and a chip that says +16; two of the Claudes have a small number for their sub-agents">
+
+The Claudes take only the width they need: at most 480px, or 40% of the line in a narrow window.
+Past that:
+
+1. A small number on each agent stands in for its sub-agents.
+2. The quietest agents fold into a "+16" chip: idle first, then done, then working. Hover over it
+   for their names.
+
+At full width that is nine agents, or eight and the chip. The sidebar always lists everyone.
+
+To hide the Claudes, run **Farm: show or hide** in the command palette.
+
+## The sidebar
+
+- **Tree:** each space, the agents in it, and the sub-agents they are running. Hover over a row for
+  its tokens and how long it has been in its state.
+- **Counts** at the top show how many agents need you, are working, are done or are idle. Click one
+  to go to an agent in that state.
+- **Finished sub-agents** leave the tree. One stays if it has a pane of its own, or a sub-agent that
+  is still running.
+- **Footer icons:** the machine menu, Files, Changes and Settings. Click Files or Changes again to
+  close its panel. When the sidebar is folded, only the machine menu and Settings are left.
+
+Claude Code's built-in sub-agents show up within about 5 seconds, with no setup.
+
+## Token count
+
+The footer shows the tokens used today by every Claude Code session on this computer. Hover over it
+for input, output, cache writes and cache reads, and for each running agent's session.
+
+- It refreshes every 5 seconds, or at once with **Tokens: refresh usage now** in the command palette.
+- "In" counts everything sent to the model, cached input included, so it grows quickly. A session's
+  count includes its sub-agents.
+- It counts tokens only, not cost or plan limits, and doesn't see sessions inside containers.
+
+**Privacy:** the numbers come from `mods/tokens/usage.py`, which reads Claude Code's transcripts in
+`~/.claude/projects`, caches its progress in `~/.cache/herdr-tokens/` and sends nothing anywhere.
+
+## Optional: the Lineage graph
+
+A slim column that draws each agent as a line and its sub-agents as dots forking off it. Finished
+sub-agents become small ticks on their parent's line.
 
 ```
 ●  herdr-themes            4
@@ -18,60 +143,60 @@ parent's line.
 └─ ●  replay webhooks     2m
 ```
 
-See [RECIPE.md](RECIPE.md) for exactly what it draws and how it is built.
+It is off by default. To add it, put this at the end of the `sheet` row's `children` in
+`~/.config/herdr-app/layouts/lineage.json`:
 
-## Install
-
-Ask your agent in Herdr:
-
-> Read ~/.config/herdr-app/AGENTS.md, then add this layout: github.com/<you>/herdr-themes
-
-Or copy it by hand into `~/.config/herdr-app/`: `layouts/lineage.json` and
-`layouts/lineage.svg` into `layouts/`, `mods/lineage/` and `mods/tokens/` into `mods/`, and both files in
-`themes/` into `themes/`. Then run:
-
-```sh
-herdr-app check mods/lineage && herdr-app check mods/tokens
-herdr-app do layout.switch '{"name":"lineage"}'
+```json
+{ "id": "lineage", "type": "block", "size": { "px": 220 }, "min": 150, "max": 420,
+  "content": { "mod": "lineage" } }
 ```
 
-The themes also work without the layout:
-`herdr-app do app.theme '{"name":"lineage-ink"}'`, or
-`"theme": { "light": "lineage-paper", "dark": "lineage-ink" }` in `settings.json`.
+**Lineage: demo graph on or off** in the command palette fills it with made-up agents.
 
-## Make sub-agents visible
+### Claude Code's sub-agents on the graph
 
-Herdr can only see sub-agents that run as their own terminals, started with `hc run`.
-Helpers that an agent runs inside its own process, such as Claude Code's built-in
-Task/Agent sub-agents, don't show up. To put them on the graph, add something like
-this to your project's `CLAUDE.md` (check `hc --help` for the flags your version has):
+The graph only sees sub-agents that have a terminal of their own, such as those started with
+`hc run`. For Claude Code's built-in ones, `hooks/subagents.py` opens a small placeholder terminal
+and closes it when the sub-agent finishes. Only the graph needs this.
 
-```md
-## Parallel work
-When work splits into independent parts, start each part as its own Herdr terminal
-instead of using the built-in sub-agent tool:
-`hc run --json --cwd . -- claude "<the task>"`. Read results with `hc read <terminal>`.
+Add it to `~/.claude/settings.json` with the path to your copy of this repo, then restart any open
+Claude Code sessions:
+
+```json
+"hooks": {
+  "SubagentStart": [{ "hooks": [{ "type": "command", "command": "python3 \"/path/to/herdr-themes/hooks/subagents.py\"", "timeout": 10 }] }],
+  "SubagentStop": [{ "hooks": [{ "type": "command", "command": "python3 \"/path/to/herdr-themes/hooks/subagents.py\"", "timeout": 10 }] }]
+}
 ```
 
-## Token usage
+These rows have a name but no status, and an interrupted sub-agent's row can stay until its agent
+exits. Outside Herdr the hook does nothing.
 
-The sidebar has a slim **Tokens** row above the footer:
-- **this session:** tokens used so far by the Claude Code session in the agent you're looking at.
-- **today:** tokens used today by every Claude Code session on this computer.
+## What's in the repo
 
-Hover over the row for the input, output, cache write and cache read breakdown, and for each
-running agent's session. The row refreshes every 15 seconds, or right away with **Tokens: refresh
-usage now** in the command palette. The numbers come from `mods/tokens/usage.py`. It reads Claude
-Code's local transcripts in `~/.claude/projects`, caches its progress in `~/.cache/herdr-tokens/`
-and sends nothing anywhere. It counts tokens only: no dollar cost, and no plan limits.
-
-## Preview without agents
-
-In the command palette, run **Lineage: demo graph on or off** to draw a made-up herd.
+- `layouts/lineage.json`: the window, based on Herdr's own `main` layout
+- `themes/`: the dark and light themes
+- `mods/recess/`: the Claudes and the sidebar tree
+- `mods/tab-line/`: the tabs
+- `mods/tokens/`: the sidebar footer and the token count
+- `mods/lineage/`: the optional graph
+- `hooks/`: the optional Claude Code hook for the graph
+- `scripts/`: the checks, and the script that draws the art
+- [RECIPE.md](RECIPE.md): the full spec, with every size, color and rule
 
 ## Develop
 
-- `python3 scripts/check-contrast.py` checks both themes' shape and contrast.
-- Gallery: put this repo on GitHub as a public repo, add a `preview.png` screenshot
-  (`herdr-app shot` with the demo graph on), and add the repo topic `herdr-layout`. Herdr's
-  docs say it appears at herdr.dev/layouts within the hour.
+After a change, copy the files into `~/.config/herdr-app/` again; Herdr reloads them by itself. Then
+run the checks:
+
+```sh
+python3 scripts/check-contrast.py       # both themes are complete and readable
+node scripts/check-crew.mjs             # no agent is left out
+python3 mods/tokens/usage.py --check    # how a sub-agent's state is decided
+python3 hooks/subagents.py --check      # the hook's names and commands
+```
+
+`python3 scripts/build-art.py` redraws the Claudes (it needs `brew install webp`).
+
+`mods/tab-line` and `mods/recess/spaces.js` are adapted from Herdr's own mods. When Herdr updates
+those, copy them again.

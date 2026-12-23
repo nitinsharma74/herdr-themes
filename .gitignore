@@ -1,4 +1,7 @@
 __pycache__/
 *.pyc
 .DS_Store
+# Herdr writes these into every mod folder.
+mods/*/gpui-kit.d.ts
+mods/*/jsconfig.json
 .claude/settings.local.json
