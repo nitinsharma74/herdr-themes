@@ -5,7 +5,7 @@ import { View } from "gpui-kit";
 import { layout, nextCommand, props, run, setShared, shared, theme, window } from "herdr";
 import { Sidebar } from "./tree.js";
 import { DEMO_STEP } from "./demo.js";
-import { crew } from "./crew.js";
+import { crew, remember } from "./crew.js";
 import { farm, fit } from "./farm.js";
 
 function findNode(node, id) {
@@ -39,9 +39,15 @@ export default class Recess extends View {
     const t = theme();
     const sidebar = findNode(layout(), "sidebar");
     if (this.sidebar) return this.sidebar.render(t, (sidebar?.size?.px ?? 268) < 160);
+    const herd = crew(), kept = shared("recess.cast") ?? {};
+    // Remember who is who, so nobody changes character when another agent ends.
+    if (!shared("recess.demo") && herd.some((a) => kept[a.address] !== a.who)) {
+      setShared("recess.cast", remember(herd, kept));
+    }
     // Only as wide as it needs, so the tabs get the rest.
-    const { px } = fit(crew(), shared("tab-line.width") ?? undefined), now = findNode(layout(), "recess")?.size?.px;
-    if (now !== undefined && now !== px) run("layout.resize", { id: "recess", px });
-    return farm(t);
+    const drawn = fit(herd, shared("tab-line.width") ?? undefined), px = drawn.px, now = findNode(layout(), "recess")?.size?.px;
+    // From a timer: a command sent while drawing waits, for up to 5s, until something else wakes the window.
+    if (now !== undefined && now !== px) cx.timer.after(0, () => run("layout.resize", { id: "recess", px }));
+    return farm(t, drawn);
   }
 }

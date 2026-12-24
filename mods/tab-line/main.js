@@ -1,5 +1,5 @@
 // The tabs. Adapted from Herdr's sheet-tabs mod, for a window that is one flat surface: the
-// active tab is a pill, and Files and Changes are in the sidebar footer (mods/tokens).
+// active tab is told by its brighter name, not by a fill, and Files and Changes are in the sidebar footer (mods/tokens).
 // sidebar.js is an unchanged copy. Copy both again when Herdr updates its own.
 
 import { View, div, svg, image, PathBuilder, Background } from "gpui-kit";
@@ -208,9 +208,9 @@ export default class Tabs extends View {
       const ink = c.active ? t.foreground : t.muted;
       const squeeze = c.active && narrowTab;
       const tab = h_flex().id(`tab-${c.id}`).h(28).px(squeeze ? 4 : 11).gap(squeeze ? 4 : 7).rounded(7).items_center().flex_none().text_size(12.5)
-        .when(c.active, el => el.bg(t.selected).font_medium()
+        .when(c.active, el => el.font_semibold()
           .when(Number.isFinite(tabRoom), tab => tab.max_w(Math.max(0, tabRoom - (compact ? 0 : 18))).tooltip(name)))
-        .hover(s => s.bg(c.active ? t.selected : t.hover))
+        .hover(s => s.bg(t.hover))
         .text_color(ink)
         .on_mouse_down("left", (e, cx) => { cx.stop_propagation(); this.pressed = c.id; if (e.click_count === 2) run("tab.rename", { id: c.id }); })
         .on_mouse_up("left", () => {

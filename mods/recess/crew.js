@@ -1,15 +1,38 @@
 // Who is in the herd, for the sidebar tree and the farm: every agent, what it is
 // doing, its tokens, its running sub-agents, and which Claude it is.
 
-import { agents, run, shared, terminals } from "herdr";
+import { agents, machines, run, shared, terminals } from "herdr";
 import { demo } from "./demo.js";
 
 export const ORDER = ["blocked", "working", "done", "idle"];
 export const SAYS = { blocked: "Needs you", working: "Working", done: "Done", idle: "Idle" };
 
-// Which of the eight Claudes in scripts/build-art.py. Addresses count up (t1b, t1c), so
-// neighbours always differ, and a terminal keeps its own for life.
+// Which of the eight Claudes in scripts/build-art.py an address would like.
 export const claudeOf = (address) => (parseInt(address.split("/").pop().replace(/^\D/, ""), 36) || 0) % 8;
+
+// Who everyone is: { address: Claude }. No two agents share one until there are more than eight,
+// and an agent keeps the one it has in `kept`.
+export function cast(addresses, kept = {}) {
+  const who = {}, uses = Array(8).fill(0), most = Math.ceil(addresses.length / 8);
+  const give = (address, n) => { who[address] = n; uses[n] += 1; };
+  const oldest = [...addresses].sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+  for (const a of oldest) if (uses[kept[a]] < most) give(a, kept[a]);
+  for (const a of oldest) {
+    if (a in who) continue;
+    const least = Math.min(...uses);
+    const free = uses.map((_, i) => (claudeOf(a) + i) % 8).filter((n) => uses[n] === least);
+    // Better not one that someone who is away still has.
+    give(a, free.find((n) => !Object.values(kept).includes(n)) ?? free[0]);
+  }
+  return who;
+}
+
+// What to remember: everyone here, and the agents of machines that are offline.
+export function remember(herd, kept) {
+  const offline = new Set(machines().filter((m) => m.name && m.layout !== "ready").map((m) => m.name));
+  return Object.fromEntries([...Object.entries(kept).filter(([address]) => address.includes("/") && offline.has(address.split("/")[0])),
+    ...herd.map((a) => [a.address, a.who])]);
+}
 
 export const input = (u) => u.i + u.cw + u.cr;
 
@@ -40,12 +63,12 @@ const coreStatus = (k) => (k.status === "error" ? "blocked" : ORDER.includes(k.s
 const clean = (s) => (s ?? "").replace(/^[^\p{L}\p{N}]+/u, "").trim();
 
 // The sub-agents under `address`, depth first: Claude Code's own (from its transcripts)
-// and the ones that are terminals (`hc run`), but not the placeholders of hooks/subagents.py.
+// and the ones that are terminals (`hc run`).
 function kidsOf(address, all, listed, usage, depth = 1) {
   const own = usage[address]?.subagents ?? [];
   return [
     ...own.map((s) => ({ ...s, depth: depth + s.depth - 1 })),
-    ...all.filter((k) => k.parent === address && k.state === "live" && !k.labels?.["recess.placeholder"]).flatMap((k) => {
+    ...all.filter((k) => k.parent === address && k.state === "live").flatMap((k) => {
       const below = kidsOf(k.address, all, listed, usage, depth + 1);
       // Gone once it has finished, unless it has a pane or something still running under it.
       if (!listed.has(k.address) && ["done", "idle"].includes(k.status) && !below.length) return [];
@@ -53,6 +76,7 @@ function kidsOf(address, all, listed, usage, depth = 1) {
         id: k.address,
         terminal: k.address,
         paned: listed.has(k.address),
+        focused: Boolean(listed.get(k.address)?.focused),
         name: k.name || k.template || k.program?.name || k.address,
         depth,
         status: listed.get(k.address)?.status ?? coreStatus(k),
@@ -83,12 +107,14 @@ export function crew() {
     const parent = parentOf.get(address);
     return parentOf.has(parent) && (drawn.has(parent) || nested(parent));
   };
-  const found = herd.filter((a) => !nested(a.address)).map((a) => {
+  const roots = herd.filter((a) => !nested(a.address));
+  const who = cast(roots.map((a) => a.address), shared("recess.cast") ?? {});
+  const found = roots.map((a) => {
     const kids = kidsOf(a.address, all, listed, usage);
     return {
       address: a.address,
       paned: listed.has(a.address),
-      who: claudeOf(a.address),
+      who: who[a.address],
       space: a.space ?? spaceOf(a.address),
       program: a.program,
       status: a.status,

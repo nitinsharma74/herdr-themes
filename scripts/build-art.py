@@ -317,7 +317,7 @@ def cap(p, who, cx, top):
 
 
 def hand(who, eyes_shut=False, wave=None):
-    p, fx = Pix(), Pix()
+    p = Pix()
     feet = HH - 2
     top, x, c = feet - 12, 5, "#f3e6c6" if who == 1 else CLOTH[who]
     for dx in (1, 4, 8, 11):
@@ -330,9 +330,7 @@ def hand(who, eyes_shut=False, wave=None):
     up = 4 if wave is None else (-2, 0)[wave]
     p.box(x - 2, top + 4, 2, 3, BODY).box(x + 14, top + up, 2, 3 if wave is None else 5, SHADE)
     cap(p, who, x + 7, top)
-    if wave is not None:
-        fx.box(x + 16, top - 9, 2, 3, "#ff6a5e").box(x + 16, top - 5, 2, 1, "#ff6a5e")
-    return p.outline().put(fx)
+    return p.outline()
 
 
 # ---- writing ----

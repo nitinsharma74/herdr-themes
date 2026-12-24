@@ -13,7 +13,7 @@ def ratio(a, b):
     la, lb = sorted((lum(a), lum(b)), reverse=True)
     return (la + 0.05) / (lb + 0.05)
 
-# (text, on, minimum): 4.5 body text, 3 for large/secondary text and graph marks.
+# (text, on, minimum): 4.5 body text, 3 for large/secondary text and marks.
 PAIRS = [
     ("foreground", "background", 4.5), ("foreground", "chrome", 4.5),
     ("muted", "background", 4.5), ("muted", "chrome", 4.5),

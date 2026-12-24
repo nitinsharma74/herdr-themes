@@ -43,7 +43,7 @@ cd herdr-themes
 mkdir -p ~/.config/herdr-app/layouts ~/.config/herdr-app/themes ~/.config/herdr-app/mods
 cp layouts/lineage.* ~/.config/herdr-app/layouts/
 cp themes/lineage-*.json ~/.config/herdr-app/themes/
-cp -R mods/recess mods/tab-line mods/tokens mods/lineage ~/.config/herdr-app/mods/
+cp -R mods/recess mods/tab-line mods/tokens ~/.config/herdr-app/mods/
 herdr-app do layout.switch '{"name":"lineage"}'
 ```
 
@@ -53,7 +53,7 @@ If you already have a mod or layout with one of these names, rename or back up y
 ### Check it
 
 ```sh
-for m in recess tab-line tokens lineage; do herdr-app check ~/.config/herdr-app/mods/$m; done
+for m in recess tab-line tokens; do herdr-app check ~/.config/herdr-app/mods/$m; done
 herdr-app status    # "layout" is "lineage" and "errors" is empty
 ```
 
@@ -76,41 +76,46 @@ to layouts that don't name a theme of their own:
 - **Go back:** `cmd-shift-l` (`ctrl-shift-l` off macOS) cycles through your layouts, or run
   `herdr-app do layout.switch '{"name":"main"}'`. Your other layouts aren't changed.
 - **Remove:** switch to another layout, then delete `layouts/lineage.*`, `themes/lineage-*.json`, and
-  `mods/recess`, `mods/tab-line`, `mods/tokens` and `mods/lineage` from `~/.config/herdr-app/`. The
+  `mods/recess`, `mods/tab-line` and `mods/tokens` from `~/.config/herdr-app/`. The
   token count also keeps a cache in `~/.cache/herdr-tokens/`.
 
 ## The Claudes on the tab line
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/tab-line-dark.png">
-  <img src="docs/tab-line-light.png" width="450" alt="Seven small pixel-art Claudes on the tab line: a wizard waving under a red dot, a frog with three small frogs beside it, and others working, sitting or asleep">
+  <img src="docs/tab-line-light.png" width="540" alt="Seven small pixel-art Claudes on the tab line, on a faint colored tile for each space, each with a small badge for its state: a wizard waving under a red exclamation mark, a frog with three small frogs playing ball, and others working, sitting or asleep">
 </picture>
 
 Each agent is one of eight characters, such as a wizard, a frog or a beekeeper, and keeps it for as
-long as it runs.
+long as it runs. Two agents only share one when there are more than eight.
 
-- **Working:** busy at its own job
-- **Needs you:** waving, under a red dot
-- **Done:** sitting and smiling
-- **Idle:** asleep and faded
+- **Working:** busy at its own job, under a spinning ring
+- **Needs you:** waving, under a red "!" that bobs
+- **Done:** sitting and smiling, under a green check
+- **Idle:** asleep and faded, under a gray "z"
 
-Running sub-agents are small ones of the same character, standing beside their agent. Hover over a
-Claude for its name, state, tokens and sub-agents. Click it to go to that agent.
+Running sub-agents are small ones of the same character, playing ball beside their agent. One that
+needs you stops and waves under its own red "!". Hover over a Claude for its name, state, tokens and
+sub-agents. Click it to go to that agent.
+
+Agents in the same space stand on a faint tile in that space's color. It is a little stronger under
+the one you are in.
 
 They stand in the sidebar's order, so nobody moves when a state changes.
 
 ### When there are a lot of them
 
-<img src="docs/tab-line-crowded.png" width="450" alt="Eight Claudes and a chip that says +16; two of the Claudes have a small number for their sub-agents">
+<img src="docs/tab-line-crowded.png" width="540" alt="Eight Claudes on faint colored tiles and a chip that says +16; two of the Claudes have a small number for their sub-agents, and one of those wears a red exclamation mark">
 
-The Claudes take only the width they need: at most 480px, or 40% of the line in a narrow window.
+The Claudes take only the width they need: at most 540px, or 40% of the line in a narrow window.
 Past that:
 
-1. A small number on each agent stands in for its sub-agents.
+1. A small number on each agent stands in for its sub-agents. If one of them needs you, the agent
+   gets the red "!".
 2. The quietest agents fold into a "+16" chip: idle first, then done, then working. Hover over it
    for their names.
 
-At full width that is nine agents, or eight and the chip. The sidebar always lists everyone.
+At full width that is about ten agents, fewer when they are spread over many spaces. The sidebar always lists everyone.
 
 To hide the Claudes, run **Farm: show or hide** in the command palette.
 
@@ -139,60 +144,10 @@ for input, output, cache writes and cache reads, and for each running agent's se
 
 **Privacy:** the numbers come from `mods/tokens/usage.py`, which reads Claude Code's transcripts and
 sub-agent details in `~/.claude/projects` and its session list in `~/.claude/sessions`. It keeps
-counts, session names and sub-agent descriptions in `~/.cache/herdr-tokens/`, a folder only you can
-open, and sends nothing anywhere.
-
-## Optional: the Lineage graph
-
-A slim column that draws each agent as a line and its sub-agents as dots forking off it. Finished
-sub-agents become small ticks on their parent's line. It is off by default.
-
-<details>
-<summary>What it looks like, and how to add it</summary>
-
-```
-●  herdr-themes            4
-├─ ●  map the mod api     6m
-├─ ●  write the themes    4m
-│  └─ ●  contrast check   1m
-├─ ●  draft recipe        9m
-└─ ||||||                       ← finished sub-agents
-
-◉  payments-api            2
-├─ ●  migrate ledger      3m
-└─ ●  replay webhooks     2m
-```
-
-To add it, put this at the end of the `sheet` row's `children` in
-`~/.config/herdr-app/layouts/lineage.json`:
-
-```json
-{ "id": "lineage", "type": "block", "size": { "px": 220 }, "min": 150, "max": 420,
-  "content": { "mod": "lineage" } }
-```
-
-**Lineage: demo graph on or off** in the command palette fills it with made-up agents.
-
-### Claude Code's sub-agents on the graph
-
-The graph only sees sub-agents that have a terminal of their own, such as those started with
-`hc run`. For Claude Code's built-in ones, `hooks/subagents.py` opens a small placeholder terminal
-and closes it when the sub-agent finishes. Only the graph needs this.
-
-Add it to `~/.claude/settings.json` with the path to your copy of this repo, then restart any open
-Claude Code sessions:
-
-```json
-"hooks": {
-  "SubagentStart": [{ "hooks": [{ "type": "command", "command": "python3 \"/path/to/herdr-themes/hooks/subagents.py\"", "timeout": 10 }] }],
-  "SubagentStop": [{ "hooks": [{ "type": "command", "command": "python3 \"/path/to/herdr-themes/hooks/subagents.py\"", "timeout": 10 }] }]
-}
-```
-
-These rows have a name but no status, and an interrupted sub-agent's row can stay until its agent
-exits. Outside Herdr the hook does nothing.
-
-</details>
+counts, message ids and transcript paths in `~/.cache/herdr-tokens/`, a folder only you can open. The
+names of running sessions, the descriptions of their sub-agents and their counts also go into Herdr's
+own `~/.config/herdr-app/shared.json`, which other accounts on the computer may be able to read. Nothing
+is sent anywhere.
 
 ## What's in the repo
 
@@ -201,8 +156,6 @@ exits. Outside Herdr the hook does nothing.
 - `mods/recess/`: the Claudes and the sidebar tree
 - `mods/tab-line/`: the tabs
 - `mods/tokens/`: the sidebar footer and the token count
-- `mods/lineage/`: the optional graph
-- `hooks/`: the optional Claude Code hook for the graph
 - `scripts/`: the checks, and the script that draws the art
 - [RECIPE.md](RECIPE.md): the full spec, with every size, color and rule
 
@@ -214,8 +167,7 @@ run the checks:
 ```sh
 python3 scripts/check-contrast.py       # both themes are complete and readable
 node scripts/check-crew.mjs             # no agent is left out
-python3 mods/tokens/usage.py --check    # how a sub-agent's state is decided
-python3 hooks/subagents.py --check      # the hook's names and commands
+python3 mods/tokens/usage.py --check    # the totals, and which sub-agents are running
 ```
 
 `python3 scripts/build-art.py` redraws the Claudes (it needs `brew install webp`).

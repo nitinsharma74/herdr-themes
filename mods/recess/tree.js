@@ -28,7 +28,6 @@ function icon(t, { program }) {
 function agentRow(t, a, live, now) {
   return h_flex().id(`agent-${a.address}`).h(26).mt(1).flex_none().pl(22).pr(8).gap(8).rounded(6).items_center().cursor_pointer()
     .when(a.group === "blocked", (el) => el.bg(t.blocked + "26"))
-    .when(a.focused, (el) => el.bg(t.selected))
     .hover((s) => s.bg(t.hover))
     .tooltip([
       `${a.name}${a.machine ? ` · ${a.machine}` : ""}`,
@@ -37,7 +36,8 @@ function agentRow(t, a, live, now) {
     ].join("\n"))
     .when(live, (el) => el.on_click(() => visit(a.address, a.paned)))
     .child(icon(t, a))
-    .child(div().flex_1().min_w(0).truncate().text_size(12.5).text_color(a.group === "idle" ? t.muted : t.foreground).child(a.name))
+    .child(div().flex_1().min_w(0).truncate().text_size(12.5).text_color(a.group === "idle" && !a.focused ? t.muted : t.foreground)
+      .when(a.focused, (el) => el.font_semibold()).child(a.name))
     .child(mark(t, a.status));
 }
 
@@ -47,7 +47,8 @@ function kidRow(t, a, k, live, now) {
     .tooltip([k.name, [k.type, k.model, `${k.status}${k.since ? ` for ${age(now - k.since)}` : ""}`].filter(Boolean).join(" · "), tokenTip(k.tokens)].join("\n"))
     // Claude Code's own sub-agents have no terminal: a click goes to their parent.
     .when(live, (el) => el.cursor_pointer().on_click(() => (k.terminal ? visit(k.terminal, k.paned) : visit(a.address, a.paned))))
-    .child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(t.dim).child(k.name))
+    .child(div().flex_1().min_w(0).truncate().text_size(11.5).text_color(k.focused ? t.foreground : t.dim)
+      .when(k.focused, (el) => el.font_semibold()).child(k.name))
     .child(mark(t, k.status));
 }
 
@@ -59,7 +60,8 @@ class Tree extends SpaceList {
 
   row(r, t, fill, from, sp) {
     const members = this.herd.filter((a) => a.space === r.w.id);
-    return v_flex().flex_none().child(super.row(r, t, fill, from, sp)).children(this.branches(t, members))
+    // The open space is told by its brighter name, not by a fill.
+    return v_flex().flex_none().child(super.row(r, { ...t, selected: t.chrome }, fill, from, sp)).children(this.branches(t, members))
       .when(members.length > 0, (el) => el.pb(4));
   }
 
