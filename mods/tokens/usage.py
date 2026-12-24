@@ -7,8 +7,8 @@ each Herdr terminal's running Claude session with its sub-agents. Reads transcri
 refresh only parses what was appended since the last one. Nothing is sent anywhere.
 Self-check: usage.py --check
 """
-import glob, json, os, subprocess, sys, tempfile, time
-from datetime import datetime
+import contextlib, glob, io, json, os, subprocess, sys, tempfile, time
+from datetime import datetime, timedelta
 
 HOME = os.path.expanduser("~")
 CLAUDE = os.path.join(HOME, ".claude")
@@ -213,7 +213,7 @@ def main():
                     subs.setdefault(sid, []).append(sub)
 
     os.makedirs(os.path.dirname(CACHE), exist_ok=True)
-    os.chmod(os.path.dirname(CACHE), 0o700)  # it holds session names and sub-agent descriptions
+    os.chmod(os.path.dirname(CACHE), 0o700)  # its transcript paths name your projects
     tmp = f"{CACHE}.{os.getpid()}.tmp"  # two windows can refresh at once
     with open(tmp, "w") as f:
         json.dump(fresh, f)
@@ -233,7 +233,46 @@ def main():
     json.dump(out, sys.stdout)
 
 
+def check_main():
+    """A whole refresh: one running session with a sub-agent, one that has ended, and yesterday's tokens."""
+    global CLAUDE, CACHE, hc_json
+    was = CLAUDE, CACHE, hc_json
+    now = datetime.now().astimezone()
+
+    def write(path, *messages):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f:
+            for n, at in messages:
+                f.write(json.dumps({"type": "assistant", "timestamp": at.isoformat(), "requestId": "r",
+                                    "message": {"id": f"m{n}", "usage": {"input_tokens": n}}}) + "\n")
+    with tempfile.TemporaryDirectory() as d:
+        CLAUDE, CACHE = os.path.join(d, "claude"), os.path.join(d, "cache", "cache.json")
+        hc_json = lambda *args: [{"address": "t1", "state": "live"}] if args == ("ls",) else {"foreground": {"pid": os.getpid()}}
+        project = os.path.join(CLAUDE, "projects", "p")
+        write(os.path.join(project, "live.jsonl"), (1, now), (10, now - timedelta(days=2)))
+        write(os.path.join(project, "live", "subagents", "agent-a1.jsonl"), (100, now))
+        write(os.path.join(project, "ended.jsonl"), (1000, now))
+        with open(os.path.join(project, "live", "subagents", "agent-a1.meta.json"), "w") as f:
+            json.dump({"description": "Look around"}, f)
+        os.makedirs(os.path.join(CLAUDE, "sessions"))
+        with open(os.path.join(CLAUDE, "sessions", "1.json"), "w") as f:
+            json.dump({"pid": os.getpid(), "sessionId": "live", "name": "S", "status": "busy"}, f)
+        try:
+            for _ in range(2):  # the second time from the cache
+                printed = io.StringIO()
+                with contextlib.redirect_stdout(printed):
+                    main()
+                out = json.loads(printed.getvalue())
+                assert out["today"]["i"] == 1101, out
+                t1 = out["by_terminal"]["t1"]
+                assert (t1["name"], t1["session"]["i"]) == ("S", 111), t1
+                assert [(s["name"], s["tokens"]["i"]) for s in t1["subagents"]] == [("Look around", 100)], t1
+        finally:
+            CLAUDE, CACHE, hc_json = was
+
+
 def check():
+    check_main()
     assert sub_status({"finished": True}, 190, 100, True, 200) == "done"
     assert sub_status({}, 150, 100, True, 200 + QUIET_IDLE) == "working"
     assert sub_status({}, 150, 100, False, 200 + QUIET_IDLE) == "stopped"  # interrupted

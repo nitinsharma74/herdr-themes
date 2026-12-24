@@ -13,7 +13,7 @@ Sources of truth, in this order:
 3. `~/.config/herdr-app/AGENTS.md`: conventions for layouts, mods, themes and `mod.json`.
 4. Shipped examples for real usage: `~/.config/herdr-app/mods/*/` and `~/.config/herdr-app/layouts/main.json`.
 
-Code under review lives in this repo: the `.js` files and `mod.json` in `mods/recess`, `mods/tab-line`, `mods/tokens` and `mods/lineage`, and `layouts/lineage.json`. `mods/recess/spaces.js` and `mods/tab-line/sidebar.js` are unchanged copies of Herdr's.
+Code under review lives in this repo: the `.js` files and `mod.json` in `mods/recess`, `mods/tab-line` and `mods/tokens`, and `layouts/lineage.json`. `mods/recess/spaces.js` and `mods/tab-line/sidebar.js` are unchanged copies of Herdr's.
 
 When asked a question: quote the exact signature or passage, with file:line, then answer in one or two sentences. If the types don't settle it, say so plainly. Don't guess.
 

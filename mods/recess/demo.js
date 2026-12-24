@@ -12,10 +12,10 @@ export function demo(now) {
   const homes = spaces();
   const program = agents()[0]?.program; // for its icon
   let n = 0;
-  const kid = (id, name, m, i, o) => ({ id, name, status: "working", since: ago(m), tokens: u(i, o), depth: 1 });
+  const kid = (id, name, m, i, o, status = "working") => ({ id, name, status, since: ago(m), tokens: u(i, o), depth: 1 });
   const agent = (address, name, status, m, i, o, kids = [], focused = false) => {
     const home = homes[n++ % Math.max(homes.length, 1)];
-    return { address, program, who: claudeOf(address), status, group: status, name, where: home?.name ?? "", space: home?.id ?? null, machine: null,
+    return { address, program, who: claudeOf(address), status, group: kids.some((k) => k.status === "blocked") ? "blocked" : status, name, where: home?.name ?? "", space: home?.id ?? null, machine: null,
       since: ago(m), focused, pinned: false, paned: true, tokens: u(i, o), kids };
   };
   return [
@@ -25,7 +25,10 @@ export function demo(now) {
       kid("k2", "Check the contrast", 1, 23000, 900),
       kid("k3", "Read the mod API", 1, 54000, 1200),
     ], true),
-    agent("t12", "Backfill bronze tables", "working", 14, 620000, 41000, [kid("k4", "Compare row counts", 1, 31000, 700)]),
+    agent("t12", "Backfill bronze tables", "working", 14, 620000, 41000, [
+      kid("k4", "Compare row counts", 1, 31000, 700),
+      kid("k5", "Drop the old partitions", 1, 12000, 300, "blocked"),
+    ]),
     agent("t13", "Tune the ranking query", ["working", "done", "idle"][Math.floor(now / DEMO_STEP) % 3], 1, 91000, 3300),
     agent("t14", "Update the changelog", "done", 2, 77000, 5200),
     agent("t15", "Terraform cleanup", "idle", 48, 203000, 8800),
